@@ -3,6 +3,8 @@
 namespace Marshmallow\Translatable;
 
 use Laravel\Nova\Nova;
+use Laravel\Nova\Http\Middleware\Authenticate;
+use Laravel\Nova\Http\Middleware\Authorize;
 use Illuminate\Support\Facades\App;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Filesystem\Filesystem;
@@ -83,7 +85,10 @@ class ServiceProvider extends BaseServiceProvider
             Nova::style('language-toggle-field', __DIR__ . '/../dist/css/field.css');
         });
 
-        Route::middleware(['nova'])
+        // The `nova` group holds no authentication since Nova 4. Authenticate
+        // and Authorize (the `viewNova` gate) are added explicitly, so the
+        // routes do not depend on the `nova.api_middleware` config of a project.
+        Route::middleware(['nova', Authenticate::class, Authorize::class])
             ->prefix('nova-vendor/auto-translator')
             ->group(__DIR__ . '/../routes/auto-translator.php');
 
